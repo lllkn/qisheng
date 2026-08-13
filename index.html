@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>栖声 · 白噪音声景合成器</title>
 <meta name="description" content="说一句此刻的心情，栖声为你把雨声、风声、篝火合成一段专属的治愈白噪音声景。纯前端 · 可离线。" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:," />
 <style>
 /* ============================================================
    栖声 · 设计 tokens（暮色 · 情绪反应式）
@@ -19,12 +17,12 @@
   --moon:#b9a7e6;          /* 月光淡紫 */
   --ember:#e8b68a;         /* 烛暖 */
   --teal:#8fb3ae;          /* 雾蓝绿 */
-  --glass:rgba(255,255,255,.055);
-  --glass-strong:rgba(255,255,255,.09);
+  --glass:rgba(255,255,255,.065);
+  --glass-strong:rgba(255,255,255,.11);
   --hair:rgba(255,255,255,.10);
   --ink:#ede9f2;           /* 主文字 */
   --ink-soft:rgba(237,233,242,.62);
-  --ink-faint:rgba(237,233,242,.38);
+  --ink-faint:rgba(237,233,242,.48);
 
   /* 情绪反应式色（由 JS 改写，缓慢过渡） */
   --mood-a:#2a3a4d;        /* 渐变近端 */
@@ -113,7 +111,9 @@ body{
 /* ============================================================
    舞台
    ============================================================ */
-.stage{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.stage{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:78px 24px 112px;text-align:center;transition:transform .8s var(--ease),opacity .6s var(--ease)}
+.stage-copy{width:100%;height:164px;display:grid;place-items:start center;margin-top:10px;position:relative}
+.stage-copy>.tagline,.stage-copy>.ask,.stage-copy>.phrase{grid-area:1/1}
 
 /* ---- 顶栏：产品名（克制） ---- */
 .brand{position:fixed;top:26px;left:0;right:0;z-index:5;text-align:center;pointer-events:none;transition:opacity 1s var(--ease)}
@@ -122,8 +122,13 @@ body{
 .brand small{display:block;margin-top:7px;font-size:11px;letter-spacing:.34em;color:var(--ink-faint);text-indent:.34em}
 
 /* ---- 中央粒子天气 canvas ---- */
-.weather-wrap{position:relative;width:min(78vw,460px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.weather-wrap{position:relative;width:min(84vw,540px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;touch-action:manipulation;transition:width .8s var(--ease),transform .8s var(--ease),opacity .6s var(--ease);filter:drop-shadow(0 22px 42px rgba(0,0,0,.22))}
 #weather{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.weather-wrap::before,.weather-wrap::after{content:"";position:absolute;left:50%;top:50%;pointer-events:none;border-radius:50%;opacity:.42}
+.weather-wrap::before{width:66%;height:66%;border:1px solid rgba(185,167,230,.12);box-shadow:0 0 54px rgba(143,179,174,.08),inset 0 0 34px rgba(232,182,138,.04);animation:orbitBreath 11s ease-in-out infinite}
+.weather-wrap::after{width:78%;height:38%;border:1px solid rgba(143,179,174,.11);transform:translate(-50%,-50%) rotate(-18deg);animation:orbitTurn 24s linear infinite}
+@keyframes orbitBreath{0%,100%{transform:translate(-50%,-50%) scale(.94);opacity:.2}50%{transform:translate(-50%,-50%) scale(1.05);opacity:.5}}
+@keyframes orbitTurn{to{transform:translate(-50%,-50%) rotate(342deg)}}
 /* 开场提示环 */
 .tap-hint{
   position:absolute;width:118px;height:118px;border-radius:50%;
@@ -140,15 +145,15 @@ body.s-intro .weather-wrap{animation:orbIn 1.8s var(--ease) both .15s}
 body.s-intro .tagline{animation:riseIn 1.2s var(--ease) both .55s}
 
 /* ---- 标语 / 文案 ---- */
-.tagline{font-family:var(--serif);font-weight:300;color:var(--ink-soft);margin-top:30px;max-width:30ch;line-height:1.85;transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.tagline{font-family:var(--serif);font-weight:300;color:var(--ink-soft);margin-top:0;max-width:30ch;line-height:1.85;transition:opacity 1s var(--ease),transform 1s var(--ease)}
 .tagline .lead{display:block;font-size:clamp(18px,2.6vw,23px);color:var(--ink);font-weight:400;letter-spacing:.04em;margin-bottom:6px}
 .tagline .sub{font-size:13px;letter-spacing:.06em;color:var(--ink-faint)}
 
 /* 疗愈短句（播放态） */
-.phrase{font-family:var(--serif);font-weight:300;font-size:clamp(17px,2.7vw,22px);color:var(--moon);letter-spacing:.05em;line-height:1.9;min-height:1.9em;max-width:26ch;opacity:0;transition:opacity 1.1s var(--ease);margin-top:26px}
+.phrase{font-family:var(--serif);font-weight:300;font-size:clamp(17px,2.7vw,22px);color:var(--moon);letter-spacing:.05em;line-height:1.9;min-height:1.9em;max-width:26ch;opacity:0;transition:opacity 1.1s var(--ease);margin-top:0}
 
 /* ---- 输入：今天想听什么 ---- */
-.ask{position:relative;margin-top:30px;width:min(86vw,420px);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.ask{position:relative;margin-top:0;width:min(86vw,420px);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .9s var(--ease),transform .9s var(--ease)}
 .ask label{display:block;font-family:var(--serif);font-size:15px;color:var(--ink-soft);margin-bottom:14px;letter-spacing:.08em}
 .ask .field{display:flex;align-items:center;gap:8px;background:var(--glass);border:1px solid var(--hair);border-radius:18px;padding:6px 6px 6px 18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:border-color .4s,box-shadow .4s}
 .ask .field:focus-within{border-color:rgba(185,167,230,.5);box-shadow:0 0 0 4px rgba(185,167,230,.08),0 10px 40px -16px rgba(0,0,0,.6)}
@@ -167,11 +172,11 @@ body.s-intro .tagline{animation:riseIn 1.2s var(--ease) both .55s}
    ============================================================ */
 .dock{
   position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(140%);
-  z-index:6;width:min(94vw,640px);
-  background:rgba(26,23,38,.55);border:1px solid var(--hair);border-radius:24px;
+  z-index:6;width:min(92vw,620px);
+  background:rgba(20,19,28,.72);border:1px solid rgba(255,255,255,.12);border-radius:20px;
   backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);
   box-shadow:0 24px 70px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06);
-  padding:16px 18px;transition:transform .9s var(--ease),opacity .9s var(--ease);opacity:0;
+  padding:12px 14px;transition:transform .9s var(--ease),opacity .9s var(--ease);opacity:0;
 }
 .dock .row{display:flex;align-items:center;gap:14px}
 .iconbtn{
@@ -198,7 +203,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-ra
 
 /* 展开抽屉：混音器 / 定时 / 收藏 */
 .drawer{max-height:0;overflow:hidden;transition:max-height .55s var(--ease),opacity .4s;opacity:0;margin-top:0}
-.drawer.open{max-height:60vh;opacity:1;margin-top:16px;overflow-y:auto}
+.drawer.open{max-height:min(50vh,460px);opacity:1;margin-top:12px;overflow-y:auto}
 .drawer-pad{padding-top:16px;border-top:1px solid var(--hair)}
 .tabbar{display:flex;gap:6px;margin-bottom:14px}
 .tab{flex:1;font-size:12.5px;letter-spacing:.06em;color:var(--ink-soft);background:transparent;border:1px solid transparent;border-radius:11px;padding:8px;cursor:pointer;transition:all .25s}
@@ -210,12 +215,21 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:none;border-ra
 
 /* 混音器层 */
 .mix-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
-@media(max-width:520px){.mix-grid{grid-template-columns:1fr}}
 .mixrow{display:flex;align-items:center;gap:11px}
 .mixrow .lname{font-size:12.5px;color:var(--ink-soft);flex:0 0 52px;letter-spacing:.04em}
 .mixrow .lname.lit{color:var(--moon)}
 .mixrow input[type=range]{flex:1}
 .mixrow .lico{flex:0 0 auto;font-size:14px;width:20px;text-align:center;opacity:.8}
+
+/* 声源材质 */
+.source-sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--hair)}
+.source-title{display:block;font-size:12px;color:var(--ink-faint);letter-spacing:.08em;margin-bottom:10px;text-align:left}
+.source-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.source-row{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:8px;min-width:0}
+.source-row label{font-size:11.5px;color:var(--ink-soft);text-align:left;white-space:nowrap}
+.source-row select{width:100%;min-width:0;background:var(--glass);border:1px solid var(--hair);border-radius:9px;padding:7px 26px 7px 9px;color:var(--ink);font-size:11.5px;font-family:var(--sans);outline:none;appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23888' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+.source-row select:focus{border-color:rgba(185,167,230,.5)}
+.source-row option{background:var(--bg-1);color:var(--ink)}
 
 /* 定时 */
 .timer-opts{display:flex;flex-wrap:wrap;gap:8px}
@@ -294,6 +308,8 @@ body.s-ask .tagline{opacity:0;transform:translateY(-8px);pointer-events:none}
 body.s-ask .tap-hint{display:none}
 body.s-ask .ask{opacity:1;transform:none;pointer-events:auto}
 body.s-ask .brand small{opacity:.5}
+body.s-ask .weather-wrap{width:min(62vw,340px)}
+body.s-ask .stage-copy{height:210px;margin-top:14px}
 
 body.s-play .tagline{display:none}
 body.s-play .ask{opacity:0;transform:translateY(-10px);pointer-events:none;position:absolute}
@@ -302,11 +318,16 @@ body.s-play .phrase{opacity:1}
 body.s-play .dock{transform:translateX(-50%) translateY(0);opacity:1}
 body.s-play .restart{opacity:1;pointer-events:auto}
 body.s-play .brand{opacity:.85}
+body.s-play .weather-wrap{width:min(76vw,500px);transform:translateY(-3vh)}
+body.s-play .stage-copy{height:62px;margin-top:-2px}
+body.s-play:has(.drawer.open) .weather-wrap{transform:translateY(-15vh) scale(.8);opacity:.66}
+body.s-play:has(.drawer.open) .phrase{opacity:0}
 
 /* 无障碍：尊重减弱动效 */
 @media(prefers-reduced-motion:reduce){
   .bg .grad{animation:none}
   .tap-hint{animation:none;opacity:.3}
+  .weather-wrap::before,.weather-wrap::after{animation:none}
   *{transition-duration:.2s!important}
 }
 
@@ -322,11 +343,28 @@ body.s-play .brand{opacity:.85}
 
 /* 小屏适配 */
 @media(max-width:540px){
-  .dock{bottom:max(14px,env(safe-area-inset-bottom));width:96vw;padding:13px 14px}
+  .dock{bottom:max(10px,env(safe-area-inset-bottom));width:calc(100vw - 20px);padding:11px 12px;border-radius:18px}
   .brand{top:max(18px,env(safe-area-inset-top))}
-  .weather-wrap{width:80vw}
-  .tagline{margin-top:22px}
+  .stage{padding:70px 18px 100px}
+  .stage-copy{height:148px;margin-top:8px}
+  .weather-wrap{width:min(84vw,410px)}
+  body.s-ask .weather-wrap{width:min(60vw,300px)}
+  body.s-ask .stage-copy{height:220px;margin-top:10px}
+  body.s-play .stage{justify-content:center;padding:64px 18px 104px}
+  body.s-play .weather-wrap{width:min(86vw,420px);transform:none}
+  body.s-play .stage-copy{height:58px;margin-top:0}
+  body.s-play .phrase{padding:0 18px}
+  body.s-play:has(.drawer.open) .weather-wrap{transform:translateY(-18vh) scale(.68);opacity:.5}
+  .dock .row{gap:10px}
+  .iconbtn{width:44px;height:44px;border-radius:13px}
+  .mix-grid{grid-template-columns:1fr 1fr;gap:11px 14px}
+  .mixrow{gap:6px;min-width:0}
+  .mixrow .lico{width:16px;font-size:12px}
+  .mixrow .lname{flex-basis:34px;font-size:11.5px}
+  .mixrow input[type=range]{min-width:0}
 }
+@media(max-width:370px){.mix-grid{grid-template-columns:1fr}}
+@media(max-width:420px){.source-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body class="s-intro" id="mainBody">
@@ -358,27 +396,29 @@ body.s-play .brand{opacity:.85}
       <canvas id="weather" aria-label="粒子天气：点击开始"></canvas>
     </div>
 
-    <!-- 开场标语 -->
-    <p class="tagline" id="tagline">
-      <span class="lead">轻触那团光</span>
-      <span class="sub">让此刻的心情，变成一段声景</span>
-    </p>
+    <div class="stage-copy">
+      <!-- 开场标语 -->
+      <p class="tagline" id="tagline">
+        <span class="lead">轻触那团光</span>
+        <span class="sub">让此刻的心情，变成一段声景</span>
+      </p>
 
-    <!-- 输入心情 -->
-    <section class="ask" id="ask">
-      <label for="moodInput">今天，想听什么？</label>
-      <div class="field">
-        <input id="moodInput" type="text" autocomplete="off" placeholder="说说此刻的心情，或想要的氛围…" />
-        <button class="go" id="goBtn" aria-label="生成声景">→</button>
-      </div>
-      <div class="chips" id="chips"></div>
-      <div class="chips custom-chips" id="customChips" style="display:none">
-        <span class="custom-label">我的配方</span>
-      </div>
-    </section>
+      <!-- 输入心情 -->
+      <section class="ask" id="ask">
+        <label for="moodInput">今天，想听什么？</label>
+        <div class="field">
+          <input id="moodInput" type="text" autocomplete="off" placeholder="说说此刻的心情，或想要的氛围…" />
+          <button class="go" id="goBtn" aria-label="生成声景">→</button>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="chips custom-chips" id="customChips" style="display:none">
+          <span class="custom-label">我的配方</span>
+        </div>
+      </section>
 
-    <!-- 播放态疗愈短句 -->
-    <p class="phrase" id="phrase"></p>
+      <!-- 播放态疗愈短句 -->
+      <p class="phrase" id="phrase"></p>
+    </div>
   </main>
 
   <!-- 控制台 -->
@@ -412,6 +452,10 @@ body.s-play .brand{opacity:.85}
 
         <div class="panel active" data-panel="mix">
           <div class="mix-grid" id="mixGrid"></div>
+          <div class="source-sec">
+            <span class="source-title">声源材质</span>
+            <div class="source-grid" id="sourceGrid"></div>
+          </div>
           <!-- 4.2 双耳节拍 -->
           <div class="binaural-sec">
             <div class="bin-head">
@@ -512,7 +556,7 @@ const Store = (() => {
 
 /* ───────────────────────── 1. 声音引擎 ─────────────────────────
    分层混音架构（方案 §三）。每层用 Web Audio 程序化合成，
-   信号链：源 → EQ → 增益 → 声像 → 母线(共享混响 + 压限 + 分析器) → 输出
+   信号链：源 → 公共层EQ → 增益 → 声像 → 分层混响发送 → 母线(压限 + 分析器) → 输出
    一次性事件（雷/鸟/篝火噼啪/咖啡馆器皿声）由前瞻调度器随机触发。 */
 
 // ---- 噪声缓冲生成 ----
@@ -538,11 +582,16 @@ function brownBuffer(ctx, sec){
   for(let i=0;i<len;i++){ const w=Math.random()*2-1; last=(last+0.02*w)/1.02; d[i]=last*3.2; }
   return buf;
 }
-// 程序化混响脉冲（指数衰减噪声）
+// 程序化房间脉冲：阻尼噪声 + 早期反射，避免纯白噪混响的金属感
 function reverbIR(ctx, sec, decay){
   const len = ctx.sampleRate*sec, buf = ctx.createBuffer(2,len,ctx.sampleRate);
-  for(let c=0;c<2;c++){ const d=buf.getChannelData(c);
-    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);
+  const taps=[0.019,0.031,0.047,0.071];
+  for(let c=0;c<2;c++){ const d=buf.getChannelData(c); let smooth=0;
+    for(let i=0;i<len;i++){
+      smooth=smooth*0.72+(Math.random()*2-1)*0.28;
+      d[i]=smooth*Math.pow(1-i/len,decay)*0.72;
+    }
+    taps.forEach((t,n)=>{ const p=Math.min(len-1,(t*ctx.sampleRate)|0); d[p]+=(0.42-n*0.07)*(c?0.92:1); });
   }
   return buf;
 }
@@ -550,12 +599,46 @@ function reverbIR(ctx, sec, decay){
 // ── 真实录音素材（CC0 / Pixabay License，来自开源项目 moodist，pin 到具体 commit）──
 // 选 C：联网时走 jsDelivr CDN；加载失败/离线则自动回落到程序化合成。
 const SOUND_CDN = "https://cdn.jsdelivr.net/gh/remvze/moodist@5916088a4a0945aae1cfc881dc0b4044fcc43be3/public/sounds/";
-const SAMPLES = {
-  rain:"rain/light-rain.mp3", wind:"nature/wind.mp3", waves:"nature/waves.mp3",
-  stream:"nature/river.mp3", fire:"nature/campfire.mp3", crickets:"animals/crickets.mp3",
-  birds:"animals/birds.mp3", thunder:"rain/thunder.mp3", cafe:"places/cafe.mp3",
-  brownnoise:"noise/brown-noise.wav"
+const SOUND_VARIANTS = {
+  rain:{
+    leaves:{label:"叶面滴雨",path:"rain/rain-on-leaves.mp3"}, tent:{label:"帐篷雨",path:"rain/rain-on-tent.mp3"},
+    window:{label:"窗面雨",path:"rain/rain-on-window.mp3"}, heavy:{label:"大雨",path:"rain/heavy-rain.mp3"}
+  },
+  wind:{
+    breeze:{label:"轻风",path:"nature/wind.mp3"}, trees:{label:"林间风",path:"nature/wind-in-trees.mp3"},
+    howling:{label:"远处强风",path:"nature/howling-wind.mp3"}
+  },
+  waves:{ shore:{label:"海岸",path:"nature/waves.mp3"}, sailboat:{label:"帆船",path:"transport/sailboat.mp3"} },
+  stream:{
+    river:{label:"溪流",path:"nature/river.mp3"}, waterfall:{label:"瀑布",path:"nature/waterfall.mp3"},
+    droplets:{label:"水滴",path:"nature/droplets.mp3"}
+  },
+  fire:{ campfire:{label:"篝火",path:"nature/campfire.mp3"} },
+  crickets:{
+    crickets:{label:"夜虫",path:"animals/crickets.mp3"}, village:{label:"夜村",path:"places/night-village.mp3"},
+    frogs:{label:"蛙鸣",path:"animals/frog.mp3"}
+  },
+  birds:{
+    forest:{label:"林鸟",path:"animals/birds.mp3"}, jungle:{label:"雨林",path:"nature/jungle.mp3"},
+    seagulls:{label:"海鸟",path:"animals/seagulls.mp3"}, owl:{label:"夜鸮",path:"animals/owl.mp3"}
+  },
+  thunder:{ distant:{label:"远雷",path:"rain/thunder.mp3"} },
+  cafe:{
+    cafe:{label:"咖啡馆",path:"places/cafe.mp3"}, library:{label:"图书馆",path:"places/library.mp3"},
+    office:{label:"办公室",path:"places/office.mp3"}, restaurant:{label:"餐厅",path:"places/restaurant.mp3"}
+  },
+  brownnoise:{
+    brown:{label:"棕噪",path:"noise/brown-noise.wav"}, pink:{label:"粉噪",path:"noise/pink-noise.wav"},
+    white:{label:"白噪",path:"noise/white-noise.wav"}
+  }
 };
+const DEFAULT_VARIANTS = {rain:"leaves",wind:"breeze",waves:"shore",stream:"river",fire:"campfire",crickets:"crickets",birds:"forest",thunder:"distant",cafe:"cafe",brownnoise:"brown"};
+const ACTIVE_VARIANTS = {...DEFAULT_VARIANTS,...Store.get("sound_variants",{})};
+const SAMPLES = Object.fromEntries(Object.entries(SOUND_VARIANTS).map(([name,variants])=>{
+  const key=variants[ACTIVE_VARIANTS[name]]?ACTIVE_VARIANTS[name]:Object.keys(variants)[0];
+  ACTIVE_VARIANTS[name]=key;
+  return [name,variants[key].path];
+}));
 // 真实素材切入时的相对响度补偿（让交叉淡入前后电平连贯）
 const SAMPLE_GAIN = { rain:0.7, wind:0.8, waves:0.8, stream:0.7, fire:0.8, crickets:0.55, birds:0.6, thunder:0.7, cafe:0.7, brownnoise:0.8 };
 
@@ -567,9 +650,11 @@ class AudioEngine {
     this.master = 0.72;
     this.buffers = {};
     this.evTimer = null;
-    this._loadStarted = false;
+    this._sampleRequests = new Set();
+    this._sampleBuffers = new Map();
     this.onSamples = null;       // (state)=>{} 加载进度回调
-    this.sampleState = { loaded:0, total:Object.keys(SAMPLES).length, failed:0 };
+    this.onVariant = null;
+    this.sampleState = { loaded:0, total:0, failed:0 };
   }
 
   async init(){
@@ -578,22 +663,25 @@ class AudioEngine {
     const ctx = this.ctx = new AC();
 
     // 共用噪声缓冲
-    this.buffers.white = whiteBuffer(ctx, 3);
-    this.buffers.pink  = pinkBuffer(ctx, 3);
-    this.buffers.brown = brownBuffer(ctx, 4);
+    this.buffers.white = whiteBuffer(ctx, 12);
+    this.buffers.pink  = pinkBuffer(ctx, 12);
+    this.buffers.brown = brownBuffer(ctx, 14);
 
     // ---- 母线 ----
     this.masterGain = ctx.createGain(); this.masterGain.gain.value = this.master;
     // 压限：防多层叠加爆音（方案 §三·3）
     this.limiter = ctx.createDynamicsCompressor();
-    this.limiter.threshold.value=-14; this.limiter.knee.value=22;
-    this.limiter.ratio.value=12; this.limiter.attack.value=0.004; this.limiter.release.value=0.25;
-    // 共享混响（方案 §三·4）：所有层送进同一个轻混响，黏成同一空间
-    this.convolver = ctx.createConvolver(); this.convolver.buffer = reverbIR(ctx,2.6,2.4);
-    this.wet = ctx.createGain(); this.wet.gain.value=0.16;
-    this.dryBus = ctx.createGain();   // 所有层先汇入这里
-    this.dryBus.connect(this.limiter);
-    this.dryBus.connect(this.convolver); this.convolver.connect(this.wet); this.wet.connect(this.limiter);
+    this.limiter.threshold.value=-10; this.limiter.knee.value=16;
+    this.limiter.ratio.value=6; this.limiter.attack.value=0.012; this.limiter.release.value=0.35;
+    // 分层混响发送：不同声音进入同一房间，但保留各自的远近关系
+    this.convolver = ctx.createConvolver(); this.convolver.buffer = reverbIR(ctx,2.8,2.8);
+    this.wet = ctx.createGain(); this.wet.gain.value=0.2;
+    this.dryBus = ctx.createGain();
+    this.roomBus = ctx.createGain(); this.roomBus.gain.value=0.9;
+    this.masterHP = ctx.createBiquadFilter(); this.masterHP.type="highpass"; this.masterHP.frequency.value=28; this.masterHP.Q.value=0.55;
+    this.dryBus.connect(this.masterHP);
+    this.roomBus.connect(this.convolver); this.convolver.connect(this.wet); this.wet.connect(this.masterHP);
+    this.masterHP.connect(this.limiter);
     // 分析器驱动可视化
     this.analyser = ctx.createAnalyser(); this.analyser.fftSize=512; this.analyser.smoothingTimeConstant=0.84;
     this.limiter.connect(this.masterGain);
@@ -605,19 +693,29 @@ class AudioEngine {
     this.ready = true;
   }
 
-  // 每层一个工厂。out=电平增益(target*base) → 声像 → 母线。
-  // 层内有 A/B 两条支路汇入 out：synth(程序合成) 与 samp(真实录音)，靠交叉淡入切换。
+  // 每层一个工厂。合成与录音先汇入公共层 EQ，再经过电平、声像与独立混响发送。
+  // A/B 两条支路：synth(程序合成) 与 samp(真实录音)，使用等功率交叉淡化切换。
   _buildLayers(){
     const ctx = this.ctx, B = this.buffers;
     const pans = {rain:0, wind:-0.25, waves:0.2, stream:0.3, fire:-0.15, crickets:0.35, birds:0.28, thunder:-0.1, cafe:-0.2, brownnoise:0};
+    const tones = {
+      rain:[220,12500,0.09], wind:[35,1500,0.22], waves:[30,1900,0.18], stream:[280,9800,0.17],
+      fire:[40,6800,0.2], crickets:[1600,12000,0.28], birds:[750,13000,0.32], thunder:[25,1800,0.42],
+      cafe:[90,5200,0.11], brownnoise:[25,1900,0.07]
+    };
     const mk = (name, type) => {
       const out = ctx.createGain();   out.gain.value = 0;   // 电平
       const synth = ctx.createGain(); synth.gain.value = 1; // A：程序合成
       const samp = ctx.createGain();  samp.gain.value = 0;  // B：真实录音
-      synth.connect(out); samp.connect(out);
-      if(ctx.createStereoPanner){ const p=ctx.createStereoPanner(); p.pan.value=pans[name]||0; out.connect(p); p.connect(this.dryBus); }
-      else out.connect(this.dryBus);
-      this.layers[name] = { name, type, out, synth, samp, base:1, hasSample:false, synthSrc:null };
+      const [hpHz,lpHz,room]=tones[name]||[25,14000,0.14];
+      const hp=ctx.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=hpHz; hp.Q.value=0.55;
+      const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=lpHz; lp.Q.value=0.5;
+      synth.connect(hp); samp.connect(hp); hp.connect(lp); lp.connect(out);
+      let spatial=out, panner=null;
+      if(ctx.createStereoPanner){ panner=ctx.createStereoPanner(); panner.pan.value=pans[name]||0; out.connect(panner); spatial=panner; }
+      spatial.connect(this.dryBus);
+      const send=ctx.createGain(); send.gain.value=room; spatial.connect(send); send.connect(this.roomBus);
+      this.layers[name] = { name, type, out, synth, samp, hp, lp, send, panner, base:1, hasSample:false, synthSrc:null };
       this.targets[name] = 0;
       return this.layers[name];
     };
@@ -630,10 +728,10 @@ class AudioEngine {
 
     // ── 雨：宽带噪声，中频为家（方案 §四·频段分层）
     (()=>{ const L=mk("rain","loop"); const s=loopSrc(B.white);
-      const hp=filt("highpass",420,0.6), lp=filt("lowpass",7800,0.5), peak=filt("peaking",2200,0.8); peak.gain.value=3;
-      const g=ctx.createGain(); g.gain.value=0.5;
+      const hp=filt("highpass",520,0.6), lp=filt("lowpass",11000,0.5), peak=filt("peaking",4200,0.9); peak.gain.value=4;
+      const g=ctx.createGain(); g.gain.value=0.44;
       s.connect(hp); hp.connect(peak); peak.connect(lp); lp.connect(g); g.connect(L.synth);
-      lfo(0.13, 0.08, g.gain, 0.5); // 轻微雨势起伏
+      lfo(0.13, 0.07, g.gain, 0.44); // 轻微雨势起伏
       s.start(); L.synthSrc=s; L._bufName="white"; L._chainIn=hp;
     })();
 
@@ -795,28 +893,93 @@ class AudioEngine {
   }
 
   // ── 真实素材：后台并行加载，到货后逐层无缝交叉淡入升级 ──
-  loadSamples(){
-    if(this._loadStarted || !this.ctx) return; this._loadStarted=true;
-    for(const name in SAMPLES){
-      fetch(SOUND_CDN+SAMPLES[name])
+  loadSamples(names=Object.keys(SAMPLES)){
+    if(!this.ctx) return;
+    for(const name of [...new Set(names)]) if(SAMPLES[name]) this._loadSample(name,SAMPLES[name]);
+  }
+  _loadSample(name,path,replace=false){
+    const requestKey=name+":"+path;
+    if(this._sampleBuffers.has(requestKey)){
+      if(SAMPLES[name]===path) this._useSample(name,this._sampleBuffers.get(requestKey),replace,requestKey);
+      return;
+    }
+    if(this._sampleRequests.has(requestKey)) return;
+    this._sampleRequests.add(requestKey); this.sampleState.total++;
+    fetch(SOUND_CDN+path)
         .then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
         .then(a=>this.ctx.decodeAudioData(a))
-        .then(buf=>{ this._useSample(name,buf); this.sampleState.loaded++; if(this.onSamples) this.onSamples(this.sampleState); })
+        .then(buf=>{
+          this._sampleBuffers.set(requestKey,buf);
+          if(SAMPLES[name]===path) this._useSample(name,buf,replace||!!this.layers[name].hasSample,requestKey);
+          this.sampleState.loaded++; if(this.onSamples) this.onSamples(this.sampleState);
+        })
         .catch(()=>{ this.sampleState.failed++; if(this.onSamples) this.onSamples(this.sampleState); }); // 静默：保持合成兜底
-    }
   }
-  _useSample(name, buf){
-    const L=this.layers[name]; if(!L || L.hasSample) return;
+  setVariant(name,key,persist=false){
+    const variants=SOUND_VARIANTS[name]; if(!variants||!variants[key]) return false;
+    const path=variants[key].path, changed=SAMPLES[name]!==path;
+    ACTIVE_VARIANTS[name]=key; SAMPLES[name]=path;
+    if(persist) Store.set("sound_variants",ACTIVE_VARIANTS);
+    if(changed&&this.ctx&&(this.layers[name].hasSample||(this.targets[name]||0)>0.01)) this._loadSample(name,path,true);
+    if(this.onVariant) this.onVariant(name,key);
+    return true;
+  }
+  _useSample(name, buf, replace=false, requestKey=""){
+    const L=this.layers[name]; if(!L || (L.sampleKey===requestKey&&L.hasSample)) return;
     const ctx=this.ctx, now=ctx.currentTime;
-    const s=ctx.createBufferSource(); s.buffer=buf; s.loop=true; s.connect(L.samp); s.start();
-    L.sampleSrc=s; L.hasSample=true;
-    // 交叉淡入：合成 A → 真实录音 B
-    const gain=SAMPLE_GAIN[name]!=null?SAMPLE_GAIN[name]:0.8;
-    L.synth.gain.setTargetAtTime(0.0001, now, 0.5);
-    L.samp.gain.setTargetAtTime(gain, now, 0.5);
-    if(L.synthSrc){ try{ L.synthSrc.stop(now+2.5); }catch(e){} }
+    const s=ctx.createBufferSource(); s.buffer=buf; s.loop=true;
+    const channel=ctx.createGain(); channel.gain.value=replace?0:1;
+    s.connect(channel); channel.connect(L.samp); s.start();
+    // 根据录音 RMS 与峰值自动校准，再做等功率交叉淡化
+    const stats=this._sampleStats(buf), targetRms=0.115;
+    const normalize=Math.min(1.5,Math.max(0.55,targetRms/Math.max(0.0001,stats.rms)));
+    const peakGuard=stats.peak>0 ? Math.min(1,0.9/(stats.peak*normalize)) : 1;
+    const gain=(SAMPLE_GAIN[name]!=null?SAMPLE_GAIN[name]:0.8)*normalize*peakGuard;
+    L.sampleStats={...stats,gain};
+    if(replace&&L.sampleChannel){
+      const oldSrc=L.sampleSrc, oldChannel=L.sampleChannel;
+      this._crossfade(oldChannel.gain,channel.gain,gain,1.25);
+      setTimeout(()=>{ try{oldSrc.stop();oldSrc.disconnect();oldChannel.disconnect();}catch(e){} },1500);
+    }else{
+      channel.gain.value=gain;
+      this._crossfade(L.synth.gain,L.samp.gain,1,1.8);
+      if(L.synthSrc){ try{ L.synthSrc.stop(now+2.4); }catch(e){} }
+    }
+    L.sampleSrc=s; L.sampleChannel=channel; L.sampleKey=requestKey; L.hasSample=true;
     // event 层（雷/鸟）有真实 loop 后转为普通 loop，由 out.gain 控电平、不再触发合成事件
     if(L.type==="event"){ L.type="loop"; this.setLayer(name, this.targets[name]||0, 1.0); }
+  }
+
+  _sampleStats(buf){
+    let sum=0, peak=0, count=0;
+    const step=Math.max(1,Math.floor(buf.length/96000));
+    for(let c=0;c<Math.min(2,buf.numberOfChannels);c++){
+      const d=buf.getChannelData(c);
+      for(let i=0;i<d.length;i+=step){ const v=d[i]; sum+=v*v; peak=Math.max(peak,Math.abs(v)); count++; }
+    }
+    return {rms:Math.sqrt(sum/Math.max(1,count)),peak};
+  }
+
+  _crossfade(fromParam,toParam,toGain,duration){
+    const now=this.ctx.currentTime, n=64;
+    const fromStart=Math.max(0.0001,fromParam.value), toStart=Math.max(0,toParam.value);
+    const outCurve=new Float32Array(n), inCurve=new Float32Array(n);
+    for(let i=0;i<n;i++){
+      const t=i/(n-1), angle=t*Math.PI*0.5;
+      outCurve[i]=Math.max(0.0001,fromStart*Math.cos(angle));
+      inCurve[i]=toStart*Math.cos(angle)+toGain*Math.sin(angle);
+    }
+    fromParam.cancelScheduledValues(now); toParam.cancelScheduledValues(now);
+    fromParam.setValueAtTime(fromStart,now); toParam.setValueAtTime(toStart,now);
+    fromParam.setValueCurveAtTime(outCurve,now,duration);
+    toParam.setValueCurveAtTime(inCurve,now,duration);
+  }
+
+  _routeEvent(node,roomAmount){
+    node.connect(this.dryBus);
+    const send=this.ctx.createGain(); send.gain.value=roomAmount;
+    node.connect(send); send.connect(this.roomBus);
+    return send;
   }
 
   // ---- 一次性事件合成 ----
@@ -828,9 +991,9 @@ class AudioEngine {
     g.gain.exponentialRampToValueAtTime(0.9*level,now+0.4);
     g.gain.exponentialRampToValueAtTime(0.25*level,now+1.2);
     g.gain.exponentialRampToValueAtTime(0.0001,now+3.4);
-    s.connect(lp); lp.connect(g); g.connect(this.dryBus);
+    s.connect(lp); lp.connect(g); const send=this._routeEvent(g,0.38);
     s.start(now); s.stop(now+3.6);
-    s.onended=()=>{ s.disconnect(); lp.disconnect(); g.disconnect(); };  // 3.2 显式释放
+    s.onended=()=>{ s.disconnect(); lp.disconnect(); g.disconnect(); send.disconnect(); };  // 3.2 显式释放
   }
   _voiceCrackle(level){ // 篝火噼啪
     const ctx=this.ctx, now=ctx.currentTime;
@@ -840,9 +1003,9 @@ class AudioEngine {
     const g=ctx.createGain(); const dur=0.04+Math.random()*0.06;
     g.gain.setValueAtTime(0.0001,now); g.gain.exponentialRampToValueAtTime(0.5*level,now+0.004);
     g.gain.exponentialRampToValueAtTime(0.0001,now+dur);
-    s.connect(bp); bp.connect(g); g.connect(this.dryBus);
+    s.connect(bp); bp.connect(g); const send=this._routeEvent(g,0.12);
     s.start(now); s.stop(now+dur+0.02);
-    s.onended=()=>{ s.disconnect(); bp.disconnect(); g.disconnect(); };  // 3.2 显式释放
+    s.onended=()=>{ s.disconnect(); bp.disconnect(); g.disconnect(); send.disconnect(); };  // 3.2 显式释放
   }
   _voiceBird(level){ // 啁啾：正弦快速扫频，2~4 声
     const ctx=this.ctx; let t=ctx.currentTime; const n=2+(Math.random()*3|0);
@@ -853,9 +1016,9 @@ class AudioEngine {
       o.frequency.exponentialRampToValueAtTime(f0*0.9,t+0.14);
       const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,t);
       g.gain.exponentialRampToValueAtTime(0.16*level,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
-      o.connect(g); g.connect(this.dryBus);
+      o.connect(g); const send=this._routeEvent(g,0.28);
       o.start(t); o.stop(t+0.2);
-      o.onended=()=>{ o.disconnect(); g.disconnect(); };  // 3.2 显式释放
+      o.onended=()=>{ o.disconnect(); g.disconnect(); send.disconnect(); };  // 3.2 显式释放
       t+=0.13+Math.random()*0.1;
     }
   }
@@ -864,9 +1027,9 @@ class AudioEngine {
     const o=ctx.createOscillator(); o.type="triangle"; o.frequency.value=1400+Math.random()*1800;
     const g=ctx.createGain(); g.gain.setValueAtTime(0.0001,now);
     g.gain.exponentialRampToValueAtTime(0.05*level,now+0.005); g.gain.exponentialRampToValueAtTime(0.0001,now+0.25);
-    o.connect(g); g.connect(this.dryBus);
+    o.connect(g); const send=this._routeEvent(g,0.16);
     o.start(now); o.stop(now+0.3);
-    o.onended=()=>{ o.disconnect(); g.disconnect(); };  // 3.2 显式释放
+    o.onended=()=>{ o.disconnect(); g.disconnect(); send.disconnect(); };  // 3.2 显式释放
   }
 
   // 前瞻调度器：每 ~280ms 抽签触发事件，概率由对应层电平决定
@@ -885,6 +1048,7 @@ class AudioEngine {
   // 设置单层目标电平（淡入淡出，等功率近似）
   setLayer(name, level, fade=0.8){
     if(!this.layers[name]) return;
+    if(level>0.01) this.loadSamples([name]);
     this.targets[name]=level;
     const L=this.layers[name];
     // 3.2 跟踪零增益时间 & 唤醒挂起层
@@ -903,6 +1067,7 @@ class AudioEngine {
   // 应用整张配方：未列出的层淡出到 0（方案 §三·6 配方切换淡入淡出）
   applyRecipe(recipe, fade=1.4){
     const want = recipe.layers||{};
+    for(const [name,key] of Object.entries(recipe.variants||{})) this.setVariant(name,key,false);
     for(const name in this.layers){
       this.setLayer(name, want[name]!=null?want[name]:0, fade);
     }
@@ -962,34 +1127,34 @@ class AudioEngine {
 const NLU = (() => {
   // 各情绪的配方 + 背景色调 + 疗愈文案（2.4 每个情绪 3-4 句变体，轮播用）
   const RECIPES = {
-    irritated:{ key:"irritated", name:"烦躁", layers:{rain:0.6,wind:0.3,crickets:0.1},
+    irritated:{ key:"irritated", name:"烦躁", layers:{rain:0.58,wind:0.26,brownnoise:0.16}, variants:{rain:"heavy",wind:"breeze",brownnoise:"pink"},
       color:["#22323f","#141226","#3a5566"], phrase:"让雨声把那些嘈杂盖过去。",
       phrases:["让雨声把那些嘈杂盖过去。","世界很吵，你可以先不听。","烦躁会过去，雨一直在。","把肩膀放松，就现在。"] },
-    anxious:{ key:"anxious", name:"焦虑", layers:{rain:0.5,thunder:0.3,wind:0.2,brownnoise:0.2},
+    anxious:{ key:"anxious", name:"焦虑", layers:{rain:0.46,thunder:0.16,wind:0.18,brownnoise:0.2}, variants:{rain:"window",thunder:"distant",wind:"trees",brownnoise:"brown"},
       color:["#202838","#12101f","#33405a"], phrase:"雷在很远的地方，你在屋檐下。",
       phrases:["雷在很远的地方，你在屋檐下。","不用现在就想清楚一切。","一呼一吸之间，没有焦虑。","担心的事，大多不会发生。"] },
-    insomnia:{ key:"insomnia", name:"失眠", layers:{brownnoise:0.45,rain:0.4,wind:0.2},
+    insomnia:{ key:"insomnia", name:"失眠", layers:{brownnoise:0.44,rain:0.34,wind:0.14,crickets:0.08}, variants:{brownnoise:"brown",rain:"window",wind:"trees",crickets:"village"},
       color:["#241f3b","#100d1c","#3b3160"], phrase:"把灯调暗，让声音替你数羊。",
       phrases:["把灯调暗，让声音替你数羊。","睡不着也没关系，躺着就是休息。","夜晚很长，你不必着急。","闭上眼睛，就是最好的照顾。"] },
-    lonely:{ key:"lonely", name:"孤独", layers:{fire:0.5,rain:0.3,wind:0.2},
+    lonely:{ key:"lonely", name:"孤独", layers:{fire:0.48,rain:0.26,wind:0.16,crickets:0.1}, variants:{fire:"campfire",rain:"leaves",wind:"trees",crickets:"village"},
       color:["#3a2a1c","#1a120c","#6a4a2c"], phrase:"添一把柴，外面下雨也不要紧。",
       phrases:["添一把柴，外面下雨也不要紧。","一个人，也可以被温暖包围。","此刻这堆火，是为你生的。","孤独不是缺陷，是你在感受世界。"] },
-    focus:{ key:"focus", name:"专注", layers:{rain:0.5,cafe:0.35,brownnoise:0.2},
+    focus:{ key:"focus", name:"专注", layers:{rain:0.42,cafe:0.32,brownnoise:0.18,stream:0.08}, variants:{rain:"tent",cafe:"library",brownnoise:"pink",stream:"droplets"},
       color:["#26303a","#13161d","#41525e"], phrase:"稳定的背景，留给你思考的前景。",
       phrases:["稳定的背景，留给你思考的前景。","一次只做一件事，就够了。","声音帮你挡住世界，你只管向前。","杂念来了，就让它走。"] },
-    calm:{ key:"calm", name:"平静", layers:{waves:0.55,wind:0.3,birds:0.2},
+    calm:{ key:"calm", name:"平静", layers:{waves:0.5,wind:0.24,birds:0.16,brownnoise:0.1}, variants:{waves:"shore",wind:"breeze",birds:"seagulls",brownnoise:"pink"},
       color:["#22332f","#121c1a","#3d5d57"], phrase:"潮起潮落，什么都不用做。",
       phrases:["潮起潮落，什么都不用做。","此刻没有必须要做的事。","慢一点，再慢一点。","平静不是空白，是丰盈的安静。"] },
-    rainlove:{ key:"rainlove", name:"想念雨天", layers:{rain:0.7,thunder:0.25,wind:0.2},
+    rainlove:{ key:"rainlove", name:"想念雨天", layers:{rain:0.68,thunder:0.16,wind:0.16}, variants:{rain:"leaves",thunder:"distant",wind:"trees"},
       color:["#283038","#141822","#42505c"], phrase:"整座城市安静下来听雨。",
       phrases:["整座城市安静下来听雨。","雨会记得每一个想它的人。","这场雨，为你而下。","听雨的人，心里住着一片海。"] },
-    nature:{ key:"nature", name:"亲近自然", layers:{stream:0.55,birds:0.35,wind:0.2},
+    nature:{ key:"nature", name:"亲近自然", layers:{stream:0.48,birds:0.28,wind:0.16,crickets:0.08}, variants:{stream:"river",birds:"jungle",wind:"trees",crickets:"frogs"},
       color:["#2a3520","#161c10","#4d6630"], phrase:"走进林子，溪水一直在。",
       phrases:["走进林子，溪水一直在。","树不急，风也不急。","自然从不催促，却从不迟到。","你也是自然的一部分。"] },
-    healing:{ key:"healing", name:"想被治愈", layers:{fire:0.45,waves:0.3,rain:0.2,crickets:0.15},
+    healing:{ key:"healing", name:"想被治愈", layers:{fire:0.42,waves:0.26,rain:0.2,crickets:0.12}, variants:{fire:"campfire",waves:"shore",rain:"tent",crickets:"village"},
       color:["#3a2630","#1a1016","#6a4658"], phrase:"你已经很努力了，歇一会儿。",
       phrases:["你已经很努力了，歇一会儿。","被治愈之前，先允许自己脆弱。","世界欠你一个拥抱，先让声音代劳。","辛苦你了，真的。"] },
-    default:{ key:"default", name:"此刻", layers:{rain:0.5,wind:0.3,crickets:0.2},
+    default:{ key:"default", name:"此刻", layers:{rain:0.48,wind:0.24,crickets:0.16,brownnoise:0.12}, variants:{rain:"leaves",wind:"breeze",crickets:"crickets",brownnoise:"brown"},
       color:["#283440","#14181f","#445766"], phrase:"先听听雨吧。",
       phrases:["先听听雨吧。","此刻，就是全部。","声音会接住你。"] }
   };
@@ -1000,10 +1165,10 @@ const NLU = (() => {
     ["anxious",   ["焦虑","紧张","压力","慌","不安","忐忑","害怕","担心","心慌","喘不过","内耗","emo","崩溃"]],
     ["insomnia",  ["失眠","睡不着","睡不好","难入睡","数羊","助眠","入睡","困","累","疲惫","熬夜","深夜","半夜","睡觉","想睡"]],
     ["lonely",    ["孤独","孤单","寂寞","想家","思念","难过","伤心","空虚","没人","一个人","冷清","陪","陪伴","温暖一点"]],
-    ["focus",     ["专注","学习","工作","看书","写","效率","集中","复习","코딩","写代码","赶due","ddl","背书","刷题","办公"]],
-    ["calm",      ["平静","放松","发呆","闲","佛系","松弛","休息","躺平","慢下来","松一口气","放空","随便"]],
-    ["rainlove",  ["下雨","雨天","喜欢雨","想念雨","听雨","雨声","梅雨","雷雨","暴雨"]],
-    ["nature",    ["自然","森林","树林","山","溪","溪流","河","鸟","郊外","野外","露营","徒步","绿","清新"]],
+    ["focus",     ["专注","学习","工作","看书","写","效率","集中","复习","코딩","写代码","赶due","ddl","背书","刷题","办公","图书馆","办公室","键盘"]],
+    ["calm",      ["平静","放松","发呆","闲","佛系","松弛","休息","躺平","慢下来","松一口气","放空","随便","海边","帆船"]],
+    ["rainlove",  ["下雨","雨天","喜欢雨","想念雨","听雨","雨声","梅雨","雷雨","暴雨","大雨","窗边","窗户","帐篷","屋顶","雨滴","滴滴"]],
+    ["nature",    ["自然","森林","树林","山","溪","溪流","河","鸟","郊外","野外","露营","徒步","绿","清新","瀑布","水滴","雨林","海鸥","蛙鸣","猫头鹰"]],
     ["healing",   ["治愈","温暖","暖","抱抱","安慰","委屈","辛苦","疗愈","柔软","被接住","好好爱自己","心疼"]]
   ];
 
@@ -1023,14 +1188,14 @@ const NLU = (() => {
     // 2.2 多情绪混合：取前两名，若第二名得分≥第一名 40% 则加权混合
     const ranked = Object.entries(score).sort((a,b)=>b[1]-a[1]);
     if(ranked.length>=2 && ranked[1][1]>=ranked[0][1]*0.4){
-      return blend(RECIPES[ranked[0][0]], RECIPES[ranked[1][0]], ranked[0][1], ranked[1][1], text);
+      return refine(blend(RECIPES[ranked[0][0]], RECIPES[ranked[1][0]], ranked[0][1], ranked[1][1], text),t);
     }
-    if(ranked.length) return clone(RECIPES[ranked[0][0]], text);
+    if(ranked.length) return refine(clone(RECIPES[ranked[0][0]], text),t);
     // 兜底：含明显负面情绪 → 失眠/治愈向；否则默认
     let neg=0; for(const w of NEG) if(t.includes(w)) neg++;
-    if(neg>=2) return clone(RECIPES.healing, text);
-    if(neg>=1) return clone(RECIPES.insomnia, text);
-    return clone(RECIPES.default, text);
+    if(neg>=2) return refine(clone(RECIPES.healing, text),t);
+    if(neg>=1) return refine(clone(RECIPES.insomnia, text),t);
+    return refine(clone(RECIPES.default, text),t);
   }
 
   // 2.2 复合情绪混合配方：层增益加权平均 + 颜色加权混合 + 文案取主导
@@ -1049,8 +1214,34 @@ const NLU = (() => {
     // 从主导情绪的文案库中随机取一句
     const pool=r1.phrases||[r1.phrase];
     const phrase=pool[Math.floor(Math.random()*pool.length)];
-    return { key:r1.key+"+"+r2.key, name:r1.name+"·"+r2.name, layers, color, phrase,
+    const mergedVariants={...(r2.variants||{}),...(r1.variants||{})};
+    const variants=Object.fromEntries(Object.entries(mergedVariants).filter(([name])=>layers[name]));
+    return { key:r1.key+"+"+r2.key, name:r1.name+"·"+r2.name, layers, variants, color, phrase,
              phrases:[...new Set([...(r1.phrases||[r1.phrase]),...(r2.phrases||[r2.phrase])])], input:text };
+  }
+
+  function refine(recipe,t){
+    recipe.variants={...(recipe.variants||{})};
+    const choose=(name,key)=>{ if(recipe.layers&&recipe.layers[name]&&SOUND_VARIANTS[name]&&SOUND_VARIANTS[name][key]) recipe.variants[name]=key; };
+    if(/暴雨|大雨|倾盆/.test(t)) choose("rain","heavy");
+    else if(/窗边|窗户|窗面|玻璃/.test(t)) choose("rain","window");
+    else if(/帐篷|屋顶|棚顶/.test(t)) choose("rain","tent");
+    else if(/叶面|树叶|雨滴|滴滴|清脆/.test(t)) choose("rain","leaves");
+    if(/林间风|树梢|树林/.test(t)) choose("wind","trees");
+    if(/狂风|呼啸|风大/.test(t)) choose("wind","howling");
+    if(/帆船|船上/.test(t)) choose("waves","sailboat");
+    if(/瀑布/.test(t)) choose("stream","waterfall");
+    if(/水滴|滴水/.test(t)) choose("stream","droplets");
+    if(/雨林|丛林/.test(t)) choose("birds","jungle");
+    if(/海鸥|海鸟/.test(t)) choose("birds","seagulls");
+    if(/猫头鹰|夜鸮/.test(t)) choose("birds","owl");
+    if(/蛙|青蛙/.test(t)) choose("crickets","frogs");
+    if(/图书馆|看书/.test(t)) choose("cafe","library");
+    if(/办公室|办公/.test(t)) choose("cafe","office");
+    if(/餐厅|饭店/.test(t)) choose("cafe","restaurant");
+    if(/粉噪/.test(t)) choose("brownnoise","pink");
+    if(/白噪/.test(t)) choose("brownnoise","white");
+    return recipe;
   }
 
   function clone(r, input){ return JSON.parse(JSON.stringify({...r, input})); }
@@ -1061,13 +1252,13 @@ const NLU = (() => {
     if(!llm) return local;
     try{
       const patch = await llm(text);
-      if(patch && patch.layers) return {...local, ...patch, input:text, name:patch.name||local.name};
+      if(patch && patch.layers) return refine({...local, ...patch, input:text, name:patch.name||local.name},(text||"").toLowerCase());
     }catch(e){ /* 静默降级到本地 */ }
     return local;
   }
 
   return {
-    parse, parseSmart, RECIPES,
+    parse, parseSmart, refine, RECIPES,
     setLLM(fn){ llm = fn; },
     list(){ return Object.values(RECIPES).filter(r=>r.key!=="default"); }
   };
@@ -1105,12 +1296,15 @@ const LLMConf = (() => {
 {
   "name": "2-4字情绪名",
   "layers": {"rain":0.6, "wind":0.3},
+  "variants": {"rain":"leaves", "wind":"trees"},
   "phrases": ["疗愈文案1", "疗愈文案2", "疗愈文案3"],
   "color": ["#近景hex", "#远景hex", "#辉光hex"]
 }
 可用层（只能用这些key）：rain(雨,中频主力) wind(风,低频) waves(海浪,低频) stream(溪流,中高频) fire(篝火,温暖) crickets(夜虫,高频) birds(鸟鸣,高频) thunder(远雷,低频,配雨) cafe(咖啡馆,中频) brownnoise(底噪,全频低)
+可用 variants：rain(leaves/tent/window/heavy) wind(breeze/trees/howling) waves(shore/sailboat) stream(river/waterfall/droplets) crickets(crickets/village/frogs) birds(forest/jungle/seagulls/owl) cafe(cafe/library/office/restaurant) brownnoise(brown/pink/white)
 规则：
 - layers 不超过5层，值 0-1，要贴合这句话的具体情绪（不要套模板）
+- variants 只为 layers 中出现的层选择，优先体现具体环境质感
 - phrases 恰好3句，每句不超过20字，温和不煽情，三句角度各不相同
 - color 3个hex，暗色系符合情绪氛围
 - 每次回答都要有新意，即使用户说过类似的话，也给出不同的配方与文案
@@ -1136,6 +1330,12 @@ const LLMConf = (() => {
       }
     }
     if(!Object.keys(layers).length) return null;
+    const variants = {};
+    if(obj.variants && typeof obj.variants==="object"){
+      for(const [name,key] of Object.entries(obj.variants)){
+        if(layers[name] && SOUND_VARIANTS[name] && SOUND_VARIANTS[name][key]) variants[name]=key;
+      }
+    }
     // 校验 color
     let color = null;
     if(Array.isArray(obj.color) && obj.color.length===3 && obj.color.every(c=>VALID_HEX.test(c))) color = obj.color;
@@ -1149,7 +1349,7 @@ const LLMConf = (() => {
     if(!phrases && typeof obj.phrase==="string" && obj.phrase.length<=30) phrases = [obj.phrase];
     return {
       name: (typeof obj.name==="string" && obj.name.length<=6) ? obj.name : null,
-      layers, color,
+      layers, variants, color,
       phrase: phrases ? phrases[0] : null,
       phrases
     };
@@ -1205,6 +1405,7 @@ NLU.setLLM(async (text) => {
   const local = NLU.parse(text);
   return {
     layers: patch.layers,                               // AI 生成的层配比
+    variants: Object.keys(patch.variants||{}).length ? patch.variants : local.variants,
     color: patch.color || local.color,                  // AI 配色，缺了用本地
     phrase: patch.phrase || local.phrase,               // AI 文案第一句
     phrases: patch.phrases || [patch.phrase || local.phrase], // AI 文案库（轮播用）
@@ -1218,7 +1419,7 @@ NLU.setLLM(async (text) => {
 class Weather {
   constructor(canvas, audio){
     this.cv=canvas; this.ctx=canvas.getContext("2d"); this.audio=audio;
-    this.N = matchMedia("(max-width:540px)").matches ? 150 : 240;
+    this.N = matchMedia("(max-width:540px)").matches ? 120 : 180;
     this.parts=[]; this.acc=[]; this.t=0; this.bloom=0; this.ring=0; this.lvlS=0;
     this.state="idle"; this.character="aura";
     this.color = {core:[185,167,230], glow:[93,122,145]};
@@ -1298,19 +1499,23 @@ class Weather {
     this.cv.width=r.width*dpr; this.cv.height=r.height*dpr;
     this.ctx.setTransform(dpr,0,0,dpr,0,0);
     this.w=r.width; this.h=r.height; this.cx=this.w/2; this.cy=this.h/2;
-    this.R=Math.min(this.w,this.h)*0.37;
+    this.R=Math.min(this.w,this.h)*0.42;
+    if(this.parts&&this.parts.length) this._seed();
   }
   _seed(){
     this.parts=[];
     for(let i=0;i<this.N;i++){
-      const a=Math.random()*Math.PI*2, rr=Math.pow(Math.random(),0.62);
-      const z=Math.random();                 // 景深 0(远) → 1(近)
+      const a=Math.random()*Math.PI*2, z=Math.random();
+      const orbit=this.R*(0.18+0.8*Math.sqrt(Math.random()));
+      const tangent=(0.045+Math.random()*0.12)*(Math.random()<0.5?-1:1);
       this.parts.push({
-        a, base:rr, z,
-        r:(0.6+Math.random()*2.4)*(0.5+z),    // 近大远小
-        spin:(Math.random()*0.4+0.08)*(Math.random()<0.5?-1:1),
-        ph:Math.random()*Math.PI*2,
-        drift:Math.random()*0.5+0.4,
+        x:this.cx+Math.cos(a)*orbit,
+        y:this.cy+Math.sin(a)*orbit,
+        vx:-Math.sin(a)*tangent,
+        vy: Math.cos(a)*tangent,
+        orbit,z,spin:tangent<0?-1:1,
+        r:0.65+z*1.5+Math.random()*0.55,
+        phase:Math.random()*Math.PI*2,
         seed:Math.random()
       });
     }
@@ -1364,56 +1569,80 @@ class Weather {
     c.clearRect(0,0,w,h);
     c.globalCompositeOperation="lighter";
 
-    // ── 体积光核：多层径向渐变 + 缓慢偏移，营造星云体积感 ──
-    const ox=Math.cos(this.t*0.23)*R*0.05, oy=Math.sin(this.t*0.19)*R*0.05;
-    const coreR=R*(0.62+0.16*breath+lvl*0.55)*(1+this.bloom*1.1);
-    const G1=c.createRadialGradient(this.cx+ox,this.cy+oy,0,this.cx,this.cy,coreR);
-    G1.addColorStop(0,`rgba(${accent[0]|0},${accent[1]|0},${accent[2]|0},${0.22+lvl*0.24})`);
-    G1.addColorStop(0.35,`rgba(${core[0]|0},${core[1]|0},${core[2]|0},${0.16+lvl*0.18})`);
-    G1.addColorStop(0.7,`rgba(${glow[0]|0},${glow[1]|0},${glow[2]|0},${0.08+lvl*0.1})`);
-    G1.addColorStop(1,"rgba(0,0,0,0)");
-    c.fillStyle=G1; c.beginPath(); c.arc(this.cx,this.cy,coreR,0,Math.PI*2); c.fill();
-    // 内核亮点
-    const G2=c.createRadialGradient(this.cx-ox,this.cy-oy,0,this.cx,this.cy,R*(0.3+lvl*0.25));
-    G2.addColorStop(0,`rgba(255,255,255,${0.10+lvl*0.18})`);
-    G2.addColorStop(1,"rgba(0,0,0,0)");
-    c.fillStyle=G2; c.beginPath(); c.arc(this.cx,this.cy,R*0.55,0,Math.PI*2); c.fill();
+    /* Motion and link/repulse formulas adapted from particles.js v2 (MIT),
+       with a center-attraction field inspired by tsParticles (MIT).
+       https://github.com/VincentGarreau/particles.js
+       https://github.com/tsparticles/tsparticles */
+    const speed=this.reduced?0:(0.65+energy*0.7+lvl*1.2);
+    const linkDistance=R*(0.28+bands.mid*0.12+bands.high*0.06);
+    const grabDistance=R*0.42;
 
-    // ── 轨道光环：预渲染精灵 + 旋转绘制（3.1 优化：64 次 drawImage → 1 次）──
-    {
-      const ringR=R*(1.02+0.04*breath)*(1+this.bloom*0.6);
-      const ringCv=this._ringSprite(sprCore,R);
-      const scale=ringR/(R*1.02), size=ringCv.width*scale;
-      c.save();
-      c.translate(this.cx,this.cy);
-      c.rotate(this.t*0.06);
-      c.globalAlpha=(0.5+energy*0.5);
-      c.drawImage(ringCv,-size/2,-size/2,size,size);
-      c.restore();
-      c.globalAlpha=1;
+    // 中心吸引 + 切向速度场，让粒子形成缓慢流动的声场网络
+    for(const p of this.parts){
+      const dx=this.cx-p.x, dy=this.cy-p.y;
+      const dist=Math.max(1,Math.hypot(dx,dy));
+      const radial=(dist-p.orbit)*0.0001;
+      p.vx+=(dx/dist)*radial-(dy/dist)*p.spin*0.0007;
+      p.vy+=(dy/dist)*radial+(dx/dist)*p.spin*0.0007;
+
+      if(this.pointer.active && !this.reduced){
+        const mx=p.x-this.pointer.x, my=p.y-this.pointer.y;
+        const md=Math.max(1,Math.hypot(mx,my));
+        if(md<grabDistance){
+          const repulse=Math.max(0,1-Math.pow(md/grabDistance,2));
+          p.vx+=(mx/md)*repulse*0.018;
+          p.vy+=(my/md)*repulse*0.018;
+        }
+      }
+      if(this.bloom>.08){ p.vx-=(dx/dist)*this.bloom*0.025; p.vy-=(dy/dist)*this.bloom*0.025; }
+      p.vx*=0.994; p.vy*=0.994;
+      p.x+=p.vx*speed; p.y+=p.vy*speed;
     }
 
-    // ── 景深粒子云（核心识别元素）──
-    // 1.1 频谱驱动：低频拉近（聚合）、高频推开（散逸）
-    const freqPull=this.freqShift?this.freqShift.low:0, freqPush=this.freqShift?this.freqShift.high:0;
-    const expand=(1+this.bloom*2.2)*(0.92+energy*0.45)*(1-freqPull*0.12)*(1+freqPush*0.15);
-    // 近景用高光色、远景用辉光色：每帧只染两次，循环里按 seed 选
-    for(const p of this.parts){
-      if(!this.reduced) p.a += p.spin*0.0016*(0.5+energy)*(0.5+p.z);
-      const wob=Math.sin(this.t*p.drift+p.ph)*0.07;
-      const rad=R*(p.base*(0.5+0.5*breath)+wob)*expand*(0.85+lvl*0.6*p.seed);
-      let x=this.cx+Math.cos(p.a)*rad, y=this.cy+Math.sin(p.a)*rad;
-      // 1.1 指针引力：粒子向触摸点/鼠标轻微偏移
-      if(this.pointer.active && !this.reduced){
-        const dx=this.pointer.x-x, dy=this.pointer.y-y;
-        const dist=Math.hypot(dx,dy), maxDist=R*1.2;
-        if(dist<maxDist){ const pull=(1-dist/maxDist)*0.06*p.z; x+=dx*pull; y+=dy*pull; }
+    // particles.js 的邻近粒子连线：距离越远，线越淡
+    c.globalCompositeOperation="source-over";
+    for(let i=0;i<this.parts.length;i++){
+      const p1=this.parts[i];
+      for(let j=i+1;j<this.parts.length;j++){
+        const p2=this.parts[j], dx=p1.x-p2.x, dy=p1.y-p2.y;
+        const dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist>linkDistance) continue;
+        const opacity=(1-dist/linkDistance)*(0.18+energy*0.14)*(0.42+(p1.z+p2.z)*0.34);
+        c.strokeStyle=`rgba(${accent[0]|0},${accent[1]|0},${accent[2]|0},${opacity})`;
+        c.lineWidth=0.45+Math.min(p1.z,p2.z)*0.45;
+        c.beginPath(); c.moveTo(p1.x,p1.y); c.lineTo(p2.x,p2.y); c.stroke();
       }
-      const tw=0.5+0.5*Math.sin(this.t*1.8*p.drift+p.ph);
-      const r=p.r*(0.7+tw*0.7)*(1+lvl*0.9*p.seed)*(0.6+p.z*0.8);
-      const spr=p.seed<0.4?sprGlow:(p.seed>0.78?sprAccent:sprCore);
-      c.globalAlpha=Math.min(0.9,(0.15+tw*0.46)*(0.4+energy*0.7)*(0.45+p.z*0.7));
-      c.drawImage(spr, x-r*3, y-r*3, r*6, r*6);
+    }
+
+    // 指针 grab 连线，直接复用 particles.js 的交互表达
+    if(this.pointer.active && !this.reduced){
+      for(const p of this.parts){
+        const dx=p.x-this.pointer.x, dy=p.y-this.pointer.y, dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist>grabDistance) continue;
+        c.strokeStyle=`rgba(${accent[0]|0},${accent[1]|0},${accent[2]|0},${(1-dist/grabDistance)*0.22})`;
+        c.lineWidth=.65; c.beginPath(); c.moveTo(p.x,p.y); c.lineTo(this.pointer.x,this.pointer.y); c.stroke();
+      }
+    }
+
+    // 克制的中心光核，避免原效果的大面积模糊光斑
+    c.globalCompositeOperation="lighter";
+    const coreR=R*(0.12+breath*0.025+lvl*0.08);
+    const coreGlow=c.createRadialGradient(this.cx,this.cy,0,this.cx,this.cy,coreR*3.2);
+    coreGlow.addColorStop(0,`rgba(${accent[0]|0},${accent[1]|0},${accent[2]|0},${0.42+lvl*0.2})`);
+    coreGlow.addColorStop(.22,`rgba(${core[0]|0},${core[1]|0},${core[2]|0},.2)`);
+    coreGlow.addColorStop(1,"rgba(0,0,0,0)");
+    c.fillStyle=coreGlow; c.beginPath(); c.arc(this.cx,this.cy,coreR*3.2,0,Math.PI*2); c.fill();
+
+    for(const p of this.parts){
+      const tw=0.72+0.28*Math.sin(this.t*(1.1+p.z)+p.phase);
+      const radius=p.r*(0.8+lvl*(0.5+p.z));
+      c.globalAlpha=Math.min(.96,(0.3+p.z*.62)*tw);
+      c.fillStyle=p.seed>.8?`rgb(${accent[0]|0},${accent[1]|0},${accent[2]|0})`:`rgb(${core[0]|0},${core[1]|0},${core[2]|0})`;
+      c.beginPath(); c.arc(p.x,p.y,radius,0,Math.PI*2); c.fill();
+      if(p.z>.78){
+        c.globalAlpha=.08+lvl*.08;
+        c.drawImage(sprAccent,p.x-radius*5,p.y-radius*5,radius*10,radius*10);
+      }
     }
     c.globalAlpha=1;
 
@@ -1469,6 +1698,13 @@ class Weather {
       c.globalCompositeOperation="lighter";
       c.strokeStyle=`rgba(${accent[0]|0},${accent[1]|0},${accent[2]|0},${this.ring*0.4})`;
       c.lineWidth=1.5*this.ring+0.4; c.beginPath(); c.arc(this.cx,this.cy,rr,0,Math.PI*2); c.stroke();
+    }
+
+    if(this.pointer.active && !this.reduced){
+      const pg=c.createRadialGradient(this.pointer.x,this.pointer.y,0,this.pointer.x,this.pointer.y,R*.16);
+      pg.addColorStop(0,`rgba(${accent[0]|0},${accent[1]|0},${accent[2]|0},.12)`);
+      pg.addColorStop(1,"rgba(0,0,0,0)");
+      c.fillStyle=pg; c.beginPath(); c.arc(this.pointer.x,this.pointer.y,R*.16,0,Math.PI*2); c.fill();
     }
 
     c.globalCompositeOperation="source-over";
@@ -1588,6 +1824,39 @@ function syncMixer(recipe){
   }
 }
 
+function buildSourceSelectors(){
+  const grid=document.getElementById("sourceGrid"); grid.innerHTML="";
+  for(const name of ORDER){
+    const variants=SOUND_VARIANTS[name];
+    if(!variants || Object.keys(variants).length<2) continue;
+    const row=document.createElement("div"); row.className="source-row";
+    const label=document.createElement("label"); label.htmlFor="source-"+name; label.textContent=LAYER_META[name]?LAYER_META[name][0]:name;
+    const select=document.createElement("select"); select.id="source-"+name; select.dataset.layer=name;
+    for(const [key,item] of Object.entries(variants)){
+      const option=document.createElement("option"); option.value=key; option.textContent=item.label; select.appendChild(option);
+    }
+    select.value=ACTIVE_VARIANTS[name];
+    select.onchange=()=>{
+      const key=select.value, item=variants[key];
+      audio.setVariant(name,key,true);
+      if(current){ current.variants={...(current.variants||{}),[name]:key}; }
+      toast((LAYER_META[name]?LAYER_META[name][0]:name)+" · "+item.label);
+    };
+    row.append(label,select); grid.appendChild(row);
+  }
+}
+function syncSourceSelectors(){
+  document.querySelectorAll("#sourceGrid select[data-layer]").forEach(select=>{
+    const key=ACTIVE_VARIANTS[select.dataset.layer];
+    if(key && select.value!==key) select.value=key;
+  });
+}
+function variantsFor(layers){
+  const result={};
+  for(const name of Object.keys(layers||{})) if(ACTIVE_VARIANTS[name]) result[name]=ACTIVE_VARIANTS[name];
+  return result;
+}
+
 // ---- 心情快捷词 ----
 function buildChips(){
   const picks=["失眠睡不着","好烦躁","压力好大","想专注学习","有点孤独","就想听雨","亲近自然","求被治愈"];
@@ -1597,14 +1866,14 @@ function buildChips(){
 }
 
 // ---- 进入"询问"幕 ----
-let _breathMode=false, _breathTimer=null, _breathHold=false;
+let _breathHold=false, _breathMaster=null;
 async function toAsk(){
   if(el.body.classList.contains("s-ask")||el.body.classList.contains("s-play")) return;
   // 1.4 触觉反馈：轻触粒子时振动
   if(navigator.vibrate) navigator.vibrate(15);
   // 用户手势内启动 AudioContext（绕开自动播放限制）
   try{ await audio.init(); if(audio.ctx.state==="suspended") await audio.ctx.resume(); }catch(e){}
-  audio.loadSamples();  // 后台联网拉真实录音，到货后逐层无缝升级（失败则保持合成）
+  weather.bloom=1; weather.ring=1;
   el.body.classList.remove("s-intro"); el.body.classList.add("s-ask");
   weather.setState("ask"); weather.setColor(hexRGB("#8fb3ae"),hexRGB("#5d7a91"));
   setTimeout(()=>el.input.focus(),650);
@@ -1617,14 +1886,20 @@ function initBreathGesture(){
     pressTimer=setTimeout(()=>{
       if(!audio.playing||!current) return;
       _breathHold=true;
-      audio.setMaster(audio.master*0.3);
+      _breathMaster=audio.master;
+      audio.setMaster(_breathMaster*0.3);
       if(navigator.vibrate) navigator.vibrate([30,50,30]);
       toast("深呼吸… 松开恢复");
     }, 1200);
   };
   const endHold=()=>{
     clearTimeout(pressTimer);
-    if(_breathHold){ _breathHold=false; audio.setMaster(audio.master); toast("已恢复"); }
+    if(_breathHold){
+      const restore=_breathMaster;
+      _breathHold=false; _breathMaster=null;
+      audio.setMaster(restore==null ? el.masterVol.value/100 : restore);
+      toast("已恢复");
+    }
   };
   el.canvas.addEventListener("pointerdown", startHold);
   el.canvas.addEventListener("pointerup", endHold);
@@ -1668,7 +1943,7 @@ async function submit(){
   // LLM 启用时显示解析中状态
   const llmOn = LLMConf.cfg().enabled && LLMConf.cfg().key;
   if(llmOn){ el.phrase.textContent="正在为你调配…"; el.phrase.style.opacity=1; }
-  current = await NLU.parseSmart(text||"");
+  current = NLU.refine(await NLU.parseSmart(text||""),text.toLowerCase());
   el.phrase.style.opacity="";
   applyMood(current);
   await audio.play();
@@ -1807,17 +2082,22 @@ function renderFavs(){
   if(!favs.length){ el.favList.innerHTML='<div class="empty">还没有收藏。<br>调出喜欢的声景，点「收藏此刻」留住它。</div>'; return; }
   favs.forEach((f,i)=>{
     const item=document.createElement("div"); item.className="fav-item";
-    item.innerHTML=`<span class="swatch" style="background:linear-gradient(140deg,${f.color[2]},${f.color[0]})"></span>
-      <span class="meta"><b>${f.title||f.name}</b><span>${layerSummary(f.layers)}</span></span>
-      <button class="del" title="删除">×</button>`;
-    item.querySelector(".meta").onclick=()=>recallFav(f);
-    item.querySelector(".swatch").onclick=()=>recallFav(f);
-    item.querySelector(".del").onclick=(e)=>{e.stopPropagation(); const a=getFavs(); a.splice(i,1); Store.set("favs",a); renderFavs(); toast("已删除");};
+    const swatch=document.createElement("span"); swatch.className="swatch";
+    const colors=Array.isArray(f.color)?f.color:[];
+    swatch.style.background=`linear-gradient(140deg,${safeColor(colors[2],"#445766")},${safeColor(colors[0],"#283440")})`;
+    const meta=document.createElement("span"); meta.className="meta";
+    const title=document.createElement("b"); title.textContent=String(f.title||f.name||"未命名声景");
+    const summary=document.createElement("span"); summary.textContent=layerSummary(f.layers);
+    const del=document.createElement("button"); del.className="del"; del.title="删除"; del.textContent="×";
+    meta.append(title,summary); item.append(swatch,meta,del);
+    meta.onclick=()=>recallFav(f);
+    swatch.onclick=()=>recallFav(f);
+    del.onclick=(e)=>{e.stopPropagation(); const a=getFavs(); a.splice(i,1); Store.set("favs",a); renderFavs(); toast("已删除");};
     el.favList.appendChild(item);
   });
 }
 function layerSummary(layers){
-  return Object.entries(layers).filter(([k,v])=>v>0.02)
+  return Object.entries(layers&&typeof layers==="object"?layers:{}).filter(([k,v])=>v>0.02)
     .sort((a,b)=>b[1]-a[1]).slice(0,4)
     .map(([k])=>LAYER_META[k]?LAYER_META[k][0]:k).join(" · ");
 }
@@ -1826,11 +2106,11 @@ function saveFav(){
   // 收藏当前(含手动微调后的)实际电平
   const layers={}; for(const name of ORDER){ const v=audio.targets[name]||0; if(v>0.02) layers[name]=+v.toFixed(2); }
   const fav={ title:current.input?trim(current.input,12):current.name, name:current.name,
-    layers, color:current.color, phrase:current.phrase, at:Date.now() };
+    layers, variants:variantsFor(layers), color:current.color, phrase:current.phrase, at:Date.now() };
   const favs=getFavs(); favs.unshift(fav); Store.set("favs",favs.slice(0,30)); renderFavs(); toast("已收藏此刻 ♡");
 }
 function recallFav(f){
-  current={ name:f.name, layers:f.layers, color:f.color, phrase:f.phrase, input:f.title };
+  current={ name:f.name, layers:f.layers, variants:f.variants||{}, color:f.color, phrase:f.phrase, input:f.title };
   applyMood(current); audio.applyRecipe(current,1.4); syncMixer(current);
   el.phrase.textContent=f.phrase||"";
   if(!audio.playing){ audio.resume(); setPlayIcon(true); }
@@ -1848,7 +2128,7 @@ function saveCustomRecipe(){
   if(!Object.keys(layers).length){ toast("先调出有声的层"); return; }
   const name = prompt("给这个配方起个名字：", current.name||"我的声景");
   if(!name) return;
-  const recipe={ title:name.slice(0,10), layers, color:current.color, phrase:current.phrase, at:Date.now() };
+  const recipe={ title:name.slice(0,10), layers, variants:variantsFor(layers), color:current.color, phrase:current.phrase, at:Date.now() };
   const recipes=getCustomRecipes(); recipes.unshift(recipe);
   Store.set("customRecipes", recipes.slice(0,10));
   renderCustomChips(); toast("已存为我的配方 · "+recipe.title);
@@ -1873,7 +2153,7 @@ function renderCustomChips(){
 }
 
 function recallCustomRecipe(r){
-  current={ name:r.title, layers:r.layers, color:r.color, phrase:r.phrase, input:r.title };
+  current={ name:r.title, layers:r.layers, variants:r.variants||{}, color:r.color, phrase:r.phrase, input:r.title };
   applyMood(current);
   if(!audio.playing){ audio.resume(); setPlayIcon(true); }
   audio.applyRecipe(current,1.2);
@@ -1895,8 +2175,13 @@ function renderTrace(){
   if(!tr.length){ el.traceList.innerHTML='<div class="empty">这里会留下你的心绪轨迹：<br>哪天什么心情，被什么声景接住。</div>'; return; }
   tr.slice(0,40).forEach(t=>{
     const d=new Date(t.at); const item=document.createElement("div"); item.className="trace-item";
-    item.innerHTML=`<span class="pin" style="background:${t.color[2]}"></span>
-      <span class="tline"><b>${t.name}</b><span>${t.input?trim(t.input,18)+' · ':''}${fmtDate(d)}</span></span>`;
+    const pin=document.createElement("span"); pin.className="pin";
+    pin.style.background=safeColor(Array.isArray(t.color)?t.color[2]:null,"#445766");
+    const line=document.createElement("span"); line.className="tline";
+    const name=document.createElement("b"); name.textContent=String(t.name||"此刻");
+    const detail=document.createElement("span");
+    detail.textContent=`${t.input?trim(String(t.input),18)+' · ':''}${fmtDate(d)}`;
+    line.append(name,detail); item.append(pin,line);
     el.traceList.appendChild(item);
   });
 }
@@ -1908,83 +2193,189 @@ function fmtDate(d){
   return `${d.getMonth()+1}月${d.getDate()}日 ${hm}`;
 }
 
+function safeColor(value, fallback){
+  return typeof value==="string" && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+}
+
 // ---- 4.4 分享声景卡片 ----
+function shareCardLayers(){
+  const live={};
+  for(const name of ORDER){
+    const value=Number(audio.targets&&audio.targets[name]);
+    if(Number.isFinite(value)&&value>0.02) live[name]=value;
+  }
+  return Object.keys(live).length?live:(current.layers||{});
+}
+
+function shareCardLines(g,text,maxWidth,maxLines){
+  const chars=Array.from(String(text||"").trim());
+  if(!chars.length) return [];
+  const lines=[]; let line="";
+  for(const ch of chars){
+    const next=line+ch;
+    if(line&&g.measureText(next).width>maxWidth){
+      lines.push(line); line=ch;
+      if(lines.length===maxLines) break;
+    }else line=next;
+  }
+  if(lines.length<maxLines&&line) lines.push(line);
+  const used=lines.join("").length;
+  if(used<chars.length&&lines.length){
+    let last=lines[lines.length-1];
+    while(last&&g.measureText(last+"…").width>maxWidth) last=last.slice(0,-1);
+    lines[lines.length-1]=last+"…";
+  }
+  return lines;
+}
+
+function shareCardRoundRect(g,x,y,w,h,r){
+  const radius=Math.min(r,w/2,h/2);
+  g.beginPath();
+  g.moveTo(x+radius,y);
+  g.arcTo(x+w,y,x+w,y+h,radius);
+  g.arcTo(x+w,y+h,x,y+h,radius);
+  g.arcTo(x,y+h,x,y,radius);
+  g.arcTo(x,y,x+w,y,radius);
+  g.closePath();
+}
+
+function shareCardSeed(text){
+  let seed=2166136261;
+  for(const ch of String(text||"")){ seed^=ch.codePointAt(0); seed=Math.imul(seed,16777619); }
+  return seed>>>0;
+}
+
 function generateShareCard(){
   if(!current){ toast("先生成一段声景吧"); return null; }
-  const W=600, H=800;
+  const W=1200, H=1600;
   const cv=document.createElement("canvas"); cv.width=W; cv.height=H;
   const g=cv.getContext("2d");
-  const [cA,cB,cGlow]=current.color;
+  const colors=Array.isArray(current.color)?current.color:[];
+  const cA=safeColor(colors[0],"#283440");
+  const cB=safeColor(colors[1],"#14181f");
+  const cGlow=safeColor(colors[2],"#445766");
+  const glowRgb=hexRGB(cGlow);
+  const accentRgb=hexRGB(mixHex(cGlow,"#f4f0f7",0.38));
+  const ink="#f4f0f7", soft="rgba(244,240,247,.72)", faint="rgba(244,240,247,.48)";
+  const serif="'Songti SC','STSong','Noto Serif CJK SC',serif";
+  const sans="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif";
+  const layers=shareCardLayers();
+  const layerList=Object.entries(layers).filter(([,v])=>Number(v)>0.02).sort((a,b)=>b[1]-a[1]).slice(0,4);
 
-  // 背景：情绪渐变
+  // 背景：保留当前情绪色，但拉开明度层次。
   const bg=g.createLinearGradient(0,0,W,H);
-  bg.addColorStop(0,cA); bg.addColorStop(0.5,cB); bg.addColorStop(1,cA);
+  bg.addColorStop(0,mixHex(cA,"#101018",0.2));
+  bg.addColorStop(0.52,cB);
+  bg.addColorStop(1,mixHex(cA,"#08090d",0.56));
   g.fillStyle=bg; g.fillRect(0,0,W,H);
 
-  // 暗角
-  const vg=g.createRadialGradient(W/2,H*0.42,0,W/2,H*0.42,W*0.9);
-  vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,.45)");
+  const ambient=g.createRadialGradient(W*0.72,H*0.14,0,W*0.72,H*0.14,W*0.72);
+  ambient.addColorStop(0,`rgba(${glowRgb[0]},${glowRgb[1]},${glowRgb[2]},.24)`);
+  ambient.addColorStop(0.46,`rgba(${glowRgb[0]},${glowRgb[1]},${glowRgb[2]},.06)`);
+  ambient.addColorStop(1,"rgba(0,0,0,0)");
+  g.fillStyle=ambient; g.fillRect(0,0,W,H);
+
+  const vg=g.createRadialGradient(W/2,H*0.42,W*0.08,W/2,H*0.42,W*0.86);
+  vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,.52)");
   g.fillStyle=vg; g.fillRect(0,0,W,H);
 
-  // 星点
-  g.fillStyle="rgba(255,255,255,.5)";
-  for(let i=0;i<30;i++){
-    const x=Math.random()*W, y=Math.random()*H*0.55, r=Math.random()*1.5+0.5;
-    g.globalAlpha=Math.random()*0.5+0.1;
+  // 确定性微光：同一声景多次导出保持一致。
+  let seed=shareCardSeed(`${current.name}|${current.phrase}|${layerList.map(([k])=>k).join(",")}`);
+  const rand=()=>{ seed=(Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296; };
+  for(let i=0;i<58;i++){
+    const x=72+rand()*(W-144), y=90+rand()*650, r=rand()*2.4+0.7;
+    g.globalAlpha=rand()*0.28+0.08; g.fillStyle=ink;
     g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
   }
   g.globalAlpha=1;
 
-  // 中央光球（模拟粒子天气）
-  const orbR=90;
-  const orb=g.createRadialGradient(W/2,H*0.38,0,W/2,H*0.38,orbR);
-  const glowRgb=hexRGB(cGlow);
-  orb.addColorStop(0,`rgba(255,255,255,.25)`);
-  orb.addColorStop(0.3,`rgba(${glowRgb[0]},${glowRgb[1]},${glowRgb[2]},.18)`);
-  orb.addColorStop(0.7,`rgba(${glowRgb[0]},${glowRgb[1]},${glowRgb[2]},.06)`);
-  orb.addColorStop(1,"rgba(0,0,0,0)");
-  g.fillStyle=orb; g.beginPath(); g.arc(W/2,H*0.38,orbR,0,Math.PI*2); g.fill();
+  // 顶栏
+  g.textBaseline="alphabetic"; g.textAlign="left";
+  g.font=`500 34px ${serif}`; g.fillStyle=ink; g.fillText("栖·声",88,116);
+  g.font=`400 17px ${sans}`; g.fillStyle=faint; g.fillText("QISHENG  /  PERSONAL SOUNDSCAPE",88,151);
+  const now=new Date();
+  const date=`${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,"0")}.${String(now.getDate()).padStart(2,"0")}`;
+  g.textAlign="right"; g.fillText(date,W-88,116);
+  g.strokeStyle="rgba(244,240,247,.12)"; g.lineWidth=1;
+  g.beginPath(); g.moveTo(88,186); g.lineTo(W-88,186); g.stroke();
 
-  // 粒子点
+  // 中央声景光核
+  const cx=W/2, cy=505, orbR=186;
+  const halo=g.createRadialGradient(cx,cy,0,cx,cy,orbR*1.7);
+  halo.addColorStop(0,`rgba(${glowRgb[0]},${glowRgb[1]},${glowRgb[2]},.32)`);
+  halo.addColorStop(0.38,`rgba(${glowRgb[0]},${glowRgb[1]},${glowRgb[2]},.13)`);
+  halo.addColorStop(1,"rgba(0,0,0,0)");
+  g.fillStyle=halo; g.beginPath(); g.arc(cx,cy,orbR*1.7,0,Math.PI*2); g.fill();
+
+  g.save(); g.translate(cx,cy); g.scale(1,.48);
+  for(const [radius,alpha] of [[282,.15],[232,.1],[324,.06]]){
+    g.strokeStyle=`rgba(244,240,247,${alpha})`; g.lineWidth=2;
+    g.beginPath(); g.arc(0,0,radius,0,Math.PI*2); g.stroke();
+  }
+  g.restore();
+
+  const orb=g.createRadialGradient(cx-40,cy-48,0,cx,cy,orbR);
+  orb.addColorStop(0,"rgba(255,255,255,.72)");
+  orb.addColorStop(0.14,`rgba(${glowRgb[0]},${glowRgb[1]},${glowRgb[2]},.78)`);
+  orb.addColorStop(0.52,`rgba(${glowRgb[0]},${glowRgb[1]},${glowRgb[2]},.2)`);
+  orb.addColorStop(1,"rgba(0,0,0,0)");
+  g.fillStyle=orb; g.beginPath(); g.arc(cx,cy,orbR,0,Math.PI*2); g.fill();
+
   g.globalCompositeOperation="lighter";
-  for(let i=0;i<80;i++){
-    const a=Math.random()*Math.PI*2, rr=Math.pow(Math.random(),0.6)*orbR*1.6;
-    const x=W/2+Math.cos(a)*rr, y=H*0.38+Math.sin(a)*rr;
-    const dist=Math.hypot(x-W/2,y-H*0.38)/orbR;
-    if(dist>1.6) continue;
-    const alpha=(1-dist/1.6)*0.3*(Math.random()*0.5+0.5);
-    const size=(Math.random()*2+0.8)*(1-dist*0.4);
-    g.globalAlpha=alpha;
-    g.fillStyle=`rgba(${glowRgb[0]},${glowRgb[1]},${glowRgb[2]},1)`;
+  for(let i=0;i<150;i++){
+    const angle=rand()*Math.PI*2, rr=Math.pow(rand(),0.62)*orbR*1.48;
+    const x=cx+Math.cos(angle)*rr, y=cy+Math.sin(angle)*rr*.78;
+    const alpha=(1-rr/(orbR*1.5))*(rand()*.52+.22);
+    g.globalAlpha=Math.max(.04,alpha); g.fillStyle=ink;
+    const size=rand()*3.2+1;
     g.beginPath(); g.arc(x,y,size,0,Math.PI*2); g.fill();
   }
-  g.globalCompositeOperation="source-over";
-  g.globalAlpha=1;
+  g.globalCompositeOperation="source-over"; g.globalAlpha=1;
 
-  // 文案
-  g.textAlign="center"; g.textBaseline="middle";
-  // 产品名
-  g.font="500 18px 'Noto Serif SC',serif";
-  g.fillStyle="rgba(237,233,242,.85)";
-  g.fillText("栖 · 声", W/2, H*0.72);
-  // 分隔线
-  g.strokeStyle="rgba(237,233,242,.15)"; g.lineWidth=1;
-  g.beginPath(); g.moveTo(W/2-30,H*0.755); g.lineTo(W/2+30,H*0.755); g.stroke();
-  // 疗愈文案
-  g.font="300 22px 'Noto Serif SC',serif";
-  g.fillStyle=`rgba(${glowRgb[0]},${glowRgb[1]},${glowRgb[2]},.95)`;
-  const phrase=current.phrase||"先听听雨吧。";
-  g.fillText(phrase, W/2, H*0.80);
-  // 情绪标签
-  g.font="300 13px 'Noto Sans SC',sans-serif";
-  g.fillStyle="rgba(237,233,242,.35)";
-  const tags=Object.entries(current.layers||{}).filter(([,v])=>v>0.05)
-    .sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>LAYER_META[k]?LAYER_META[k][0]:k).join(" · ");
-  g.fillText(tags, W/2, H*0.85);
-  // 底部小字
-  g.font="300 11px 'Noto Sans SC',sans-serif";
-  g.fillStyle="rgba(237,233,242,.2)";
-  g.fillText("说一句心情 · 听一段声景", W/2, H*0.93);
+  // 主文案：声景名称与疗愈短句是分享卡的第一阅读层。
+  g.textAlign="left"; g.textBaseline="alphabetic";
+  g.font=`500 19px ${sans}`; g.fillStyle=`rgba(${accentRgb[0]},${accentRgb[1]},${accentRgb[2]},1)`;
+  g.fillText("此刻的声景",88,810);
+  g.font=`500 64px ${serif}`; g.fillStyle=ink;
+  const title=String(current.name||"此刻");
+  g.fillText(title,88,900);
+
+  g.font=`400 48px ${serif}`; g.fillStyle="rgba(244,240,247,.9)";
+  const phraseLines=shareCardLines(g,current.phrase||"先听听雨吧。",W-176,3);
+  phraseLines.forEach((line,i)=>g.fillText(line,88,1000+i*72));
+
+  const phraseBottom=1000+(phraseLines.length-1)*72;
+  const input=String(current.input||"").trim();
+  if(input&&input!==title){
+    g.font=`400 24px ${sans}`; g.fillStyle=faint;
+    const inputLines=shareCardLines(g,`因为你说：“${input}”`,W-176,2);
+    inputLines.forEach((line,i)=>g.fillText(line,88,phraseBottom+76+i*38));
+  }
+
+  // 当前实际混音（包含用户手动微调）。
+  const mixY=1332;
+  g.strokeStyle="rgba(244,240,247,.12)"; g.beginPath(); g.moveTo(88,mixY-54); g.lineTo(W-88,mixY-54); g.stroke();
+  g.font=`500 17px ${sans}`; g.fillStyle=faint; g.fillText("声音取自",88,mixY);
+  const names=layerList.map(([key])=>LAYER_META[key]?LAYER_META[key][0]:key);
+  g.font=`400 30px ${serif}`; g.fillStyle=soft; g.fillText(names.join("  /  ")||"自然白噪音",88,mixY+54);
+
+  const total=layerList.reduce((sum,[,v])=>sum+Number(v),0)||1;
+  const barX=88, barY=mixY+92, barW=W-176, gap=10;
+  let offset=0;
+  layerList.forEach(([,value],i)=>{
+    const width=(barW-gap*(layerList.length-1))*(Number(value)/total);
+    const alpha=Math.max(.28,.84-i*.14);
+    g.fillStyle=`rgba(${accentRgb[0]},${accentRgb[1]},${accentRgb[2]},${alpha})`;
+    shareCardRoundRect(g,barX+offset,barY,width,8,4); g.fill();
+    offset+=width+gap;
+  });
+
+  // 页脚
+  g.font=`400 18px ${sans}`; g.fillStyle=faint; g.fillText("说一句心情，听一段声景",88,1516);
+  g.textAlign="right"; g.fillText("为此刻留下一处栖息",W-88,1516);
+
+  g.strokeStyle="rgba(244,240,247,.16)"; g.lineWidth=2;
+  shareCardRoundRect(g,36,36,W-72,H-72,18); g.stroke();
 
   return cv;
 }
@@ -1992,19 +2383,26 @@ function generateShareCard(){
 async function shareCard(){
   const cv=generateShareCard();
   if(!cv) return;
+  const meta={
+    name:String(current&&current.name||"声景"),
+    phrase:String(current&&current.phrase||"我的专属声景")
+  };
   cv.toBlob(async (blob)=>{
-    const file=new File([blob],"qisheng-soundscape.png",{type:"image/png"});
+    if(!blob){ toast("卡片生成失败，请重试"); return; }
+    const safeName=meta.name.replace(/[\\/:*?"<>|]/g,"").slice(0,12)||"soundscape";
+    const fileName=`栖声-${safeName}.png`;
+    const file=new File([blob],fileName,{type:"image/png"});
     // 优先 Web Share API（移动端）
     if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
       try{
-        await navigator.share({ files:[file], title:"栖声 · 白噪音声景", text:current.phrase||"我的专属声景" });
+        await navigator.share({ files:[file], title:"栖声 · 白噪音声景", text:meta.phrase });
         return;
       }catch(e){ if(e.name==="AbortError") return; }
     }
     // 降级：下载
     const url=URL.createObjectURL(blob);
     const a=document.createElement("a");
-    a.href=url; a.download="qisheng-soundscape.png";
+    a.href=url; a.download=fileName;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     URL.revokeObjectURL(url);
     toast("声景卡片已保存");
@@ -2087,7 +2485,8 @@ function initAI(){
 /* ───────────────────────── 5. 启动 ───────────────────────── */
 function init(){
   weather = new Weather(el.canvas, audio);
-  buildMixer(); buildChips(); buildTimer(); renderFavs(); renderTrace(); initTabs(); initBreathGesture(); initAI(); initBinaural(); renderCustomChips();
+  buildMixer(); buildSourceSelectors(); buildChips(); buildTimer(); renderFavs(); renderTrace(); initTabs(); initBreathGesture(); initAI(); initBinaural(); renderCustomChips();
+  audio.onVariant=syncSourceSelectors;
 
   // 真实素材加载进度：到齐后给一句不打扰的提示（全失败则说明已用合成兜底）
   audio.onSamples = (st)=>{
@@ -2122,5 +2521,7 @@ function init(){
 
 document.addEventListener("DOMContentLoaded", init);
 </script>
+<ai_title style="display:none">栖声 - AI情绪白噪音与声景卡片</ai_title>
+<ai_summary style="display:none"><p>输入此刻心情，生成精细分层自然声景</p><p>雨风水景鸟鸣场所与噪声支持多种材质</p><p>配方同时编排声音比例与录音变体</p><p>导出高清个人声景卡片并保留实际混音</p><p>录音按需加载并支持平滑切换试听</p></ai_summary>
 </body>
 </html>
